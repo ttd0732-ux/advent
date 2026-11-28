@@ -1181,7 +1181,7 @@ function openPw(){
     var v = (document.getElementById("pwInput").value || "").trim();
     if (!v){ toast("비밀번호를 입력해 주세요."); return; }
     var h = await sha256hex(v);
-    if (h && h === ADMIN_HASH){ dlg.close(); openAdminBoard(); }
+    if (h && h === ADMIN_HASH){ dlg.close(); state.preview = true; refreshView(); openAdminBoard(); }
     else { toast("비밀번호가 맞지 않습니다."); }
   });
   document.getElementById("pwInput").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("pwOk").click(); });
@@ -1206,7 +1206,7 @@ async function openAdminBoard(){
     try { var r3 = await supa.from("reflections").select("day,name,content").order("day", {ascending: false}); if (!r3.error) refs = r3.data || []; } catch(e){}
   }
   var sg = groupByName(stars), ag = groupByName(atts);
-  var h = '<h3>목사님 확인</h3>';
+  var h = '<h3>목사님 확인</h3><p class="ref-empty">미리보기가 켜졌습니다. 모든 날짜가 열립니다.</p>';
   h += '<h4>별 모으기 현황</h4>';
   if (!sg.length) h += '<p class="ref-empty">아직 모은 별이 없습니다.</p>';
   else {
