@@ -147,6 +147,10 @@
 
   /* 표지 */
   #cover{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse 80% 45% at 50% 0%, rgba(217,178,106,.20), transparent 60%), #050f0a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
+  /* 배경음악 */
+  .music-btn{background:none;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-size:16px;padding:7px 10px;min-height:36px;cursor:pointer}
+  .music-note{margin:12px 0 0;color:var(--soft);font-size:14px;line-height:1.7}
+  .music-note b{color:var(--gold2)}
   /* 페이지 넘기기 */
   .page-turn-out{animation:pageOut .38s ease-in both;transform-origin:left center}
   .page-turn-in{animation:pageIn .5s ease-out both;transform-origin:left center}
@@ -292,7 +296,9 @@
     <button data-fs="17.5" class="on">가</button>
     <button data-fs="19.5">가</button>
   </div></div>
+  <button id="musicBtn" class="music-btn" aria-label="배경음악 켜기/끄기">🔊</button>
 </div></div>
+<audio id="bgm" loop preload="auto"></audio>
 
 <div class="wrap">
   <div id="home"></div>
@@ -303,7 +309,8 @@
   <footer>
     <div class="fname">살아나는교회 (리바이브처치)</div>
     광주 서구 화정로 126 (화정4동) · 주일예배 오전 11:00<br/>
-    “보라 처녀가 잉태하여 아들을 낳을 것이요 그의 이름은 임마누엘이라 하리라” (마 1:23)
+    “보라 처녀가 잉태하여 아들을 낳을 것이요 그의 이름은 임마누엘이라 하리라” (마 1:23)<br/>
+    배경음악: 케빈 맥러드 (CC BY)
     <button class="admin-link" id="adminLink">목사님 확인</button>
   </footer>
 </div>
@@ -325,10 +332,10 @@
 
 <script>
 var ACTS = [
-  {n:1, title:"1막 · 약속을 받은 사람들", theme:"희망의 초", lit:1, desc:"하나님은 아주 오래전부터 구원의 약속을 하셨습니다. 그 약속을 붙들고 기다린 사람들을 만납니다."},
-  {n:2, title:"2막 · 족보에 이름이 오른 사람들", theme:"평화의 초", lit:2, desc:"예수님의 족보에는 평범하고 연약한 사람들이 많습니다. 하나님은 그런 사람들을 통해서도 일하셨습니다."},
-  {n:3, title:"3막 · 하나님이 쓰신 사람들", theme:"기쁨의 초", lit:3, desc:"성탄이 가까워지자 하나님은 여러 사람을 준비시키셨습니다. 순종하는 자리에서 기쁨이 시작됩니다."},
-  {n:4, title:"4막 · 기다림이 끝난 날", theme:"사랑의 초", lit:4, desc:"마침내 아기 예수님이 오셨습니다. 오래 기다린 사람들이 그 밤에 주님을 만났습니다."}
+  {n:1, title:"1막 · 약속을 받은 사람들", theme:"희망의 초", lit:1, desc:"하나님은 아주 오래전부터 구원의 약속을 하셨습니다. 그 약속을 붙들고 기다린 사람들을 만납니다.", music:{file:"audio/week1.mp3", name:"고요한 밤"}},
+  {n:2, title:"2막 · 족보에 이름이 오른 사람들", theme:"평화의 초", lit:2, desc:"예수님의 족보에는 평범하고 연약한 사람들이 많습니다. 하나님은 그런 사람들을 통해서도 일하셨습니다.", music:{file:"audio/week2.mp3", name:"오 거룩한 밤"}},
+  {n:3, title:"3막 · 하나님이 쓰신 사람들", theme:"기쁨의 초", lit:3, desc:"성탄이 가까워지자 하나님은 여러 사람을 준비시키셨습니다. 순종하는 자리에서 기쁨이 시작됩니다.", music:{file:"audio/week3.mp3", name:"징글벨 (잔잔한 버전)"}},
+  {n:4, title:"4막 · 기다림이 끝난 날", theme:"사랑의 초", lit:4, desc:"마침내 아기 예수님이 오셨습니다. 오래 기다린 사람들이 그 밤에 주님을 만났습니다.", music:{file:"audio/week4.mp3", name:"작은 베들레헴 마을"}}
 ];
 
 var DAYS = [
@@ -514,6 +521,33 @@ function todayKST(){
 function dateOnly(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 
 var state = { mode:"adult", done:{}, preview:false, openDay:null };
+
+/* 배경음악 (주차별 캐롤, 조용히 반복 재생) */
+var bgmEl = null;
+function musicOn(){
+  try { return localStorage.getItem("advent2026.musicOn") !== "off"; } catch(e){ return true; }
+}
+function musicAct(){ return state.view === "act" ? state.act : currentAct(); }
+function currentMusic(){ return ACTS[musicAct() - 1].music; }
+function updateMusicBtn(){
+  var b = document.getElementById("musicBtn");
+  if (b) b.textContent = musicOn() ? "🔊" : "🔇";
+}
+function setMusic(){
+  if (!bgmEl) bgmEl = document.getElementById("bgm");
+  if (!bgmEl) return;
+  var m = currentMusic();
+  bgmEl.volume = 0.25;
+  bgmEl.loop = true;
+  if (bgmEl.getAttribute("data-track") !== m.file){
+    bgmEl.src = m.file;
+    bgmEl.setAttribute("data-track", m.file);
+    bgmEl.load();
+  }
+  if (musicOn()){ var p = bgmEl.play(); if (p && p.catch) p.catch(function(){}); }
+  else bgmEl.pause();
+  updateMusicBtn();
+}
 try { var _savedDone = JSON.parse(localStorage.getItem("advent2026.done") || "{}"); if (_savedDone && typeof _savedDone === "object") state.done = _savedDone; } catch(e){}
 state.preview = new URLSearchParams(location.search).has("preview");
 
@@ -717,6 +751,8 @@ function renderHome(){
     h += '<button class="enter" id="enterBtn">묵상 다시 보기 <span class="arr">→</span></button>';
   }
   h += nameCardHTML();
+  var hm = currentMusic();
+  h += '<p class="music-note">🎵 배경음악: <b>' + hm.name + '</b> — 조용히 반복 재생돼요. 위쪽 🔊 버튼으로 끌 수 있어요.</p>';
   if (ph === "during") h += '<button class="quick-att" id="quickAtt">오늘 출석하기</button>';
   h += '<div class="pick">' +
     '<button id="pickAdult" class="' + (kids ? "" : "sel") + '"><div class="pt">어른용</div><div class="pd">성경 속 한 사람 · 말씀과 작은 실천</div></button>' +
@@ -760,6 +796,7 @@ function renderAct(n){
   h += '<h2>' + act.title + '</h2>';
   h += '<div class="candle-line">' + candlesHTML(act.lit) + '</div>';
   h += '<p class="candle-text">' + act.theme + ' · 대림초 ' + act.lit + '개 점화 — ' + act.desc + '</p>';
+  h += '<p class="music-note">🎵 이 막의 배경음악: <b>' + act.music.name + '</b> — 조용히 반복 재생돼요.</p>';
   h += '<div class="act-map">';
   ACTS.forEach(function(a){
     var tot = DAYS.filter(function(x){ return x.act === a.n; }).length;
@@ -826,6 +863,7 @@ function showHome(){
     renderHome();
     window.scrollTo({top: 0});
   }
+  setMusic();
 }
 function showAct(){
   state.view = "act";
@@ -840,6 +878,7 @@ function goAct(n){
   setTimeout(function(){
     renderAct(n);
     showAct();
+    setMusic();
     v.classList.remove("page-turn-out");
     v.classList.add("page-turn-in");
     setTimeout(function(){ v.classList.remove("page-turn-in"); }, 520);
@@ -953,6 +992,12 @@ document.addEventListener("keydown", function(e){
 
 /* 어른용 / 어린이용 */
 var mA = document.getElementById("modeAdult"), mK = document.getElementById("modeKids");
+var musicBtn = document.getElementById("musicBtn");
+if (musicBtn) musicBtn.addEventListener("click", function(){
+  try { localStorage.setItem("advent2026.musicOn", musicOn() ? "off" : "on"); } catch(e){}
+  setMusic();
+});
+updateMusicBtn();
 function setMode(m){
   state.mode = m;
   mA.classList.toggle("on", m === "adult");
@@ -1068,6 +1113,7 @@ if ("serviceWorker" in navigator){
 var cover = document.getElementById("cover");
 function closeCover(){
   if (cover.classList.contains("hidden") || cover.classList.contains("page-turn-out")) return;
+  setMusic();
   cover.classList.add("page-turn-out");
   var home = document.getElementById("home");
   home.classList.add("page-turn-in");
