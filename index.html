@@ -1175,7 +1175,7 @@ function openPw(){
   document.getElementById("pwClose").addEventListener("click", function(){ dlg.close(); });
   document.getElementById("pwOk").addEventListener("click", async function(){
     var v = (document.getElementById("pwInput").value || "").trim();
-    if (!v){ toast("운영자 키를 입력해 주세요."); return; }
+    if (!v){ toast("비밀번호를 입력해 주세요."); return; }
     var h = await sha256hex(v);
     if (h && h === ADMIN_HASH){ dlg.close(); openAdminBoard(); }
     else { toast("비밀번호가 맞지 않습니다."); }
