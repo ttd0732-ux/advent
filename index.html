@@ -254,19 +254,20 @@
   .home-link{display:block;margin:18px auto 0;background:none;border:0;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 
   /* 막 커튼 */
-  /* 빨간 커튼 (막 열릴 때 양쪽으로 열리는 극장 커튼) */
-  #curtain{position:fixed;inset:0;z-index:55;pointer-events:none;display:flex}
-  #curtain .cur-panel{flex:1;transition:transform .9s cubic-bezier(.65,0,.35,1)}
-  #curtain .cur-panel.left{background:repeating-linear-gradient(90deg,#8a1f1f 0 26px,#a83232 26px 52px);border-right:3px solid #d9b26a;transform:translateX(-102%)}
-  #curtain .cur-panel.right{background:repeating-linear-gradient(270deg,#8a1f1f 0 26px,#a83232 26px 52px);border-left:3px solid #d9b26a;transform:translateX(102%)}
-  #curtain.fast .cur-panel{transition-duration:.45s}
-  #curtain.closed .cur-panel.left{transform:translateX(0)}
-  #curtain.closed .cur-panel.right{transform:translateX(0)}
-  #curtain .cur-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;opacity:0;transition:opacity .3s;pointer-events:none}
-  #curtain.closed .cur-title{opacity:1}
-  #curtain .ct-n{font-family:"Noto Serif KR",serif;font-size:clamp(30px, 9vw, 40px);font-weight:900;color:#ffd700;word-break:keep-all;white-space:nowrap;padding:0 16px;text-align:center;text-shadow:1px 0 0 #ffd700, -1px 0 0 #ffd700, 0 1px 0 #ffd700, 0 -1px 0 #ffd700, 0 3px 10px rgba(0,0,0,.8)}
-  #curtain .ct-t{font-family:"Noto Serif KR",serif;font-size:clamp(26px, 7vw, 32px);font-weight:900;color:#ffd700;word-break:keep-all;white-space:nowrap;padding:0 8px;margin-top:8px;text-align:center;text-shadow:1px 0 0 #ffd700, -1px 0 0 #ffd700, 0 1px 0 #ffd700, 0 -1px 0 #ffd700, 0 3px 10px rgba(0,0,0,.8)}
-  #curtain .ct-th{color:#a8e063;font-size:20px;font-weight:700;margin-top:14px;text-align:center;white-space:nowrap;text-shadow:1px 0 0 #a8e063, -1px 0 0 #a8e063, 0 1px 0 #a8e063, 0 -1px 0 #a8e063, 0 2px 8px rgba(0,0,0,.7)}
+  /* 빨간 커튼 (장유교회 방식 모방: 줄무늬 천 + 금색 단, 타이틀 2줄) */
+  #curtain{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none}
+  #curtain i{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#7d1a22 0 22px,#8f2129 22px 38px,#6c151c 38px 52px);box-shadow:inset 0 -3px 0 #f0d79a, inset 0 -12px 0 #b08a3c, inset 0 0 80px rgba(0,0,0,.45);transition:transform .52s cubic-bezier(.6,0,.3,1)}
+  #curtain i:first-child{left:0;transform:translateX(-103%)}
+  #curtain i + i{right:0;transform:translateX(103%)}
+  #curtain.closed i{transform:none}
+  #curtain.open i{transition-duration:.8s}
+  #curtain.open i:first-child{transform:translateX(-103%)}
+  #curtain.open i + i{transform:translateX(103%)}
+  #curtain .cur-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 28px;text-align:center;color:#fbf6e8;opacity:0;transform:scale(.9);transition:opacity .35s .42s, transform .5s .42s;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+  #curtain .cur-t b{font-family:"Noto Serif KR",serif;font-size:3.8rem;line-height:1.1;color:#ffd700}
+  #curtain .cur-t span{font-family:"Noto Serif KR",serif;font-size:1.3rem;font-weight:700;line-height:1.45}
+  #curtain.closed .cur-t{opacity:1;transform:none}
+  #curtain.open .cur-t{opacity:0;transition:opacity .25s}
 
   /* 묵상 시트 추가 */
   .k-img{width:100%;border-radius:14px;display:block;margin:0 0 14px}
@@ -367,7 +368,7 @@
 <dialog id="adminDlg">
   <div class="sheet" id="adminBody"></div>
 </dialog>
-<div id="curtain" aria-hidden="true"><div class="cur-panel left"></div><div class="cur-panel right"></div><div class="cur-title"><div class="ct-n" id="curtainN"></div><div class="ct-t" id="curtainT"></div><div class="ct-th" id="curtainTh"></div></div></div>
+<div id="curtain" aria-hidden="true"><i></i><i></i><div class="cur-t"><b id="curtainN"></b><span id="curtainT"></span></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -925,16 +926,17 @@ function goAct(n){
   var parts = act.title.split(" · ");
   document.getElementById("curtainN").textContent = parts[0];
   document.getElementById("curtainT").textContent = parts[1];
-  document.getElementById("curtainTh").textContent = "(" + act.theme + ")";
-  c.classList.add("fast");
+  c.classList.remove("open");
   c.classList.add("closed");
   setTimeout(function(){
     renderAct(n);
     showAct();
     setMusic();
-    c.classList.remove("fast");
+  }, 580);
+  setTimeout(function(){
     c.classList.remove("closed");
-  }, 1100);
+    c.classList.add("open");
+  }, 1400);
 }
 function refreshView(){
   if (state.view === "act") renderAct(state.act);
