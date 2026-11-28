@@ -89,8 +89,13 @@
   .day .ddate{font-size:12px;color:var(--soft)}
   .day .dperson{font-size:13.5px;font-weight:700;margin-top:3px;word-break:keep-all;line-height:1.35;min-height:36px;display:flex;align-items:center;justify-content:center}
   .day .dstat{font-size:12px;margin-top:2px;color:var(--soft)}
-  .day.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-  .day.locked{opacity:.55}
+  .day.done{border-color:var(--done);background:linear-gradient(180deg,#14301f,#0c2115)}
+  .day.done .dstat{color:var(--done);font-weight:800}
+  .day.today{border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(240,215,154,.35),0 0 18px rgba(240,215,154,.5);background:linear-gradient(180deg,#1e3d2c,#0e2a1d)}
+  .day.today::before{content:"오늘";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;font-size:11px;font-weight:900;padding:3px 11px;border-radius:999px;letter-spacing:.1em;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .day.today .dstat{color:var(--gold2);font-weight:800}
+  .day.locked{opacity:.45;background:#0a1510}
+  .day.locked .dperson{font-size:20px}
   .day .check{color:var(--done);font-weight:700}
 
   dialog{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:18px;max-width:640px;width:calc(100% - 28px);max-height:88vh;padding:0}
@@ -263,7 +268,7 @@
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   body.fs-xl .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .day{position:relative}
-  .day .ok{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#231a05;display:grid;place-items:center;font-size:14px;font-weight:900;border:2px solid var(--bg);line-height:1;z-index:1}
+  .day .ok{position:absolute;top:-9px;right:-9px;width:28px;height:28px;border-radius:50%;background:var(--done);color:#0a2016;display:grid;place-items:center;font-size:15px;font-weight:900;border:2px solid var(--bg);line-height:1;z-index:1}
   .star-board{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 10px;margin:0 0 16px}
   .star-board span{font-size:17px;color:#3d5a49}
   .star-board span.on{color:var(--gold2);text-shadow:0 0 8px rgba(240,215,154,.8)}
@@ -926,7 +931,7 @@ function renderAct(n){
     var un = isUnlocked(x.day), td = isToday(x.day), dn = !!state.done[x.day];
     var stat = dn ? (kids ? "별 스티커" : "✓ 실천 완료") : un ? (td ? "오늘 열기" : "열기") : "🔒 " + fmtDate(dayDate(x.day));
     var badge = dn ? '<span class="ok">' + (kids ? "★" : "✓") + '</span>' : "";
-    h += '<button class="day' + (un ? "" : " locked") + (td ? " today" : "") + '" data-day="' + x.day + '" aria-label="' + x.day + '일차 ' + x.person + '">' + badge +
+    h += '<button class="day' + (un ? "" : " locked") + (td ? " today" : "") + (dn ? " done" : "") + '" data-day="' + x.day + '" aria-label="' + x.day + '일차 ' + x.person + '">' + badge +
       '<div class="dnum">' + x.day + '</div><div class="ddate">' + fmtDate(dayDate(x.day)) + " " + WEEK[dayDate(x.day).getDay()] + '</div>' +
       '<div class="dperson">' + (un ? x.person : "🔒") + '</div><div class="dstat">' + stat + '</div></button>';
   });
