@@ -264,8 +264,8 @@
   #curtain.closed .cur-panel.right{transform:translateX(0)}
   #curtain .cur-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;opacity:0;transition:opacity .3s;pointer-events:none}
   #curtain.closed .cur-title{opacity:1}
-  #curtain .ct-n{font-family:"Noto Serif KR",serif;font-size:30px;font-weight:900;color:#ffd700;word-break:keep-all;padding:0 24px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-  #curtain .ct-t{color:#a8e063;font-size:15px;margin-top:8px}
+  #curtain .ct-n{font-family:"Noto Serif KR",serif;font-size:clamp(19px, 5.5vw, 24px);font-weight:900;color:#ffd700;word-break:keep-all;white-space:nowrap;padding:0 16px;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  #curtain .ct-t{color:#a8e063;font-size:15px;margin-top:8px;text-align:center;white-space:nowrap}
 
   /* 묵상 시트 추가 */
   .k-img{width:100%;border-radius:14px;display:block;margin:0 0 14px}
