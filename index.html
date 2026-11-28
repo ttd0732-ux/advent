@@ -274,6 +274,7 @@
   #curtain .cur-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 28px;text-align:center;color:#fbf6e8;opacity:0;transform:scale(.9);transition:opacity .35s .42s, transform .5s .42s;text-shadow:0 2px 14px rgba(0,0,0,.5)}
   #curtain .cur-t b{font-family:"Noto Serif KR",serif;font-size:3.8rem;line-height:1.1;color:#f0d9a0}
   #curtain .cur-t span{font-family:"Noto Serif KR",serif;font-size:1.3rem;font-weight:400;line-height:1.45;letter-spacing:.14em}
+  #curtain .cur-t .cur-th{font-family:"Noto Serif KR",serif;font-size:1.05rem;font-weight:400;line-height:1.45;letter-spacing:.14em;color:#a8e063}
   #curtain.closed .cur-t{opacity:1;transform:none}
   #curtain.open .cur-t{opacity:0;transition:opacity .25s}
 
@@ -376,7 +377,7 @@
 <dialog id="adminDlg">
   <div class="sheet" id="adminBody"></div>
 </dialog>
-<div id="curtain" aria-hidden="true"><i></i><i></i><div class="cur-t"><b id="curtainN"></b><span id="curtainT"></span></div></div>
+<div id="curtain" aria-hidden="true"><i></i><i></i><div class="cur-t"><b id="curtainN"></b><span id="curtainT"></span><span class="cur-th" id="curtainTh"></span></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -935,6 +936,7 @@ function goAct(n){
   var parts = act.title.split(" · ");
   document.getElementById("curtainN").textContent = parts[0];
   document.getElementById("curtainT").textContent = parts[1];
+  document.getElementById("curtainTh").textContent = "(" + act.theme + ")";
   c.classList.remove("open");
   c.classList.add("closed");
   setTimeout(function(){
