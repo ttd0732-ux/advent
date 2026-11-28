@@ -1101,14 +1101,16 @@ function isKakao(){ return /kakaotalk/i.test(navigator.userAgent); }
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 function isInApp(){ return isKakao() || /line|fbav|instagram|naver|daum/i.test(navigator.userAgent); }
 function openExternal(){
-  if (isIOS()){ toast("아래 ••• 메뉴에서 ‘Safari로 열기’를 눌러 주세요."); return; }
   var url = location.href;
+  if (isKakao()){ location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url); return; }
+  if (isIOS()){ toast("아래 ••• 메뉴에서 ‘Safari로 열기’를 눌러 주세요."); return; }
   location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
 }
 function installHTML(){
   if (isKakao()){
     return '<h3>카카오톡에서는 설치가 안 돼요</h3><p>카카오톡 안에서는 홈 화면에 설치할 수 없습니다. 크롬으로 열면 설치할 수 있습니다.</p>' +
-      '<button class="btn gold" id="openExtBtn">' + (isIOS() ? "사파리로 열기" : "크롬으로 열기") + '</button>';
+      '<button class="btn gold" id="openExtBtn">' + (isIOS() ? "사파리로 열기" : "크롬으로 열기") + '</button>' +
+      '<p class="ref-note">버튼이 안 되면, 화면 ' + (isIOS() ? '아래쪽 공유 버튼' : '오른쪽 위 ⋮ 버튼') + '을 누르고 "다른 브라우저로 열기"를 고르세요.</p>';
   }
   if (deferredPrompt){
     return '<h3>홈 화면에 설치하기</h3><p>앱처럼 홈 화면에서 바로 열 수 있습니다. 설치해도 알림은 오지 않습니다.</p>' +
