@@ -225,6 +225,33 @@
   .done-star.on{background:var(--gold);color:#231a05}
   .done-star .st{font-size:18px}
 
+
+  /* ── v3: 로고·이름·출석·관리자 ── */
+  .logo-plate{background:#fdf6e3;border-radius:16px;padding:12px 18px;margin:0 0 18px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+  .logo-plate img{display:block;width:230px;max-width:72vw;height:auto}
+  .brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(240,215,154,.5))}
+  .name-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:20px;text-align:left;word-break:keep-all}
+  .name-card h3{margin:0 0 4px;font-size:15.5px;color:var(--gold2)}
+  .name-card p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .name-card .row2{display:flex;gap:8px}
+  .name-card input{flex:1;background:#0a2016;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-family:inherit;font-size:15px;padding:11px 16px;min-width:0}
+  .name-card .who{font-size:15px;color:var(--ink)}
+  .name-card .who b{color:var(--gold2)}
+  .name-card .mini{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:4px 0}
+  .quick-att{width:100%;margin-top:14px;background:var(--gold);border:1px solid var(--gold);color:#231a05;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800}
+  .quick-att.done{background:var(--done);border-color:var(--done);color:#0a2016}
+  .my-att-btn{margin-top:12px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:11px 22px;font-size:15px;font-weight:700}
+  .admin-link{display:block;margin:16px auto 0;background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+  .att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+  .att-grid span{background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center;font-size:12.5px;padding:7px 0;color:var(--soft)}
+  .att-grid span.hit{background:var(--gold);border-color:var(--gold);color:#231a05;font-weight:800}
+  .att-grid span.star{border-color:var(--gold);color:var(--gold2)}
+  .admin-table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 18px}
+  .admin-table th,.admin-table td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+  .admin-table th{color:var(--gold);font-size:13px}
+  .admin-table td .days{color:var(--soft);font-size:13px}
+  .pw-input{width:100%;background:#0a2016;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:16px;padding:12px 14px;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -232,6 +259,7 @@
 <div class="snow" id="snow" aria-hidden="true"></div>
 
 <div id="cover" role="button" aria-label="대림절 묵상 열기" tabindex="0">
+  <div class="logo-plate"><img src="img/logo.png" alt="살아나는교회 로고" /></div>
   <svg class="tree" viewBox="0 0 200 250" aria-hidden="true"><path d="M100 6 L104.5 19 L117 19 L107 27 L111 39 L100 31 L89 39 L93 27 L83 19 L95.5 19 Z" fill="#f0d79a"/><path d="M100 34 L138 96 L62 96 Z" fill="#1e6b41"/><path d="M100 74 L152 146 L48 146 Z" fill="#1a5c38"/><path d="M100 118 L166 198 L34 198 Z" fill="#15522f"/><rect x="92" y="198" width="16" height="26" rx="3" fill="#6b4423"/><circle cx="88" cy="80" r="5" fill="#d9b26a"/><circle cx="112" cy="92" r="5" fill="#e8a0a8"/><circle cx="78" cy="130" r="5" fill="#d9b26a"/><circle cx="122" cy="128" r="5" fill="#e8a0a8"/><circle cx="100" cy="160" r="5" fill="#d9b26a"/><circle cx="70" cy="178" r="5" fill="#e8a0a8"/><circle cx="132" cy="176" r="5" fill="#d9b26a"/><path d="M62 96 Q100 112 138 96" stroke="#d9b26a" stroke-width="2" fill="none" opacity=".7"/><path d="M48 146 Q100 164 152 146" stroke="#d9b26a" stroke-width="2" fill="none" opacity=".7"/></svg>
   <p class="cname">살아나는교회 · 2026 대림절</p>
   <h1>주님 오심을<br/>기다리며</h1>
@@ -240,7 +268,7 @@
 </div>
 
 <div class="topbar"><div class="top-in">
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L23.5 16.5 L38 20 L23.5 23.5 L20 38 L16.5 23.5 L2 20 L16.5 16.5 Z" fill="#f0d79a"/></svg> <span>살아나는교회</span></div>
+  <div class="brand"><img src="img/logo-mark.png" alt="살아나는교회" /> <span>살아나는교회</span></div>
   <div class="seg" role="group" aria-label="보기 방식">
     <button id="modeAdult" class="on">어른용</button>
     <button id="modeKids">어린이용</button>
@@ -262,11 +290,21 @@
     <div class="fname">살아나는교회 (리바이브처치)</div>
     광주 서구 화정로 126 (화정4동) · 주일예배 오전 11:00<br/>
     “보라 처녀가 잉태하여 아들을 낳을 것이요 그의 이름은 임마누엘이라 하리라” (마 1:23)
+    <button class="admin-link" id="adminLink">목사님 확인</button>
   </footer>
 </div>
 
 <dialog id="sheetDlg">
   <div class="sheet" id="sheetBody"></div>
+</dialog>
+<dialog id="myAttDlg">
+  <div class="sheet" id="myAttBody"></div>
+</dialog>
+<dialog id="pwDlg">
+  <div class="sheet" id="pwBody"></div>
+</dialog>
+<dialog id="adminDlg">
+  <div class="sheet" id="adminBody"></div>
 </dialog>
 <div class="curtain" id="curtain"><div class="cn" id="curtainN"></div><div class="ct" id="curtainT"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -664,11 +702,14 @@ function renderHome(){
     h += '<p class="lead">스물일곱 칸을 모두 다시 볼 수 있습니다. 함께 기다린 시간을 감사하며, 임마누엘의 평안이 가득하시길 축복합니다.</p>';
     h += '<button class="enter" id="enterBtn">묵상 다시 보기 <span class="arr">→</span></button>';
   }
+  h += nameCardHTML();
+  if (ph === "during") h += '<button class="quick-att" id="quickAtt">오늘 출석하기</button>';
   h += '<div class="pick">' +
     '<button id="pickAdult" class="' + (kids ? "" : "sel") + '"><div class="pt">어른용</div><div class="pd">성경 속 한 사람 · 말씀과 작은 실천</div></button>' +
     '<button id="pickKids" class="' + (kids ? "sel" : "") + '"><div class="pt">어린이용</div><div class="pd">그림 이야기 · 별 스티커</div></button></div>';
   h += '<p class="together" id="together" style="display:none"></p>';
   h += '<button class="share-btn" id="shareBtn">대림절 묵상 앱 알리기</button>';
+  h += '<button class="my-att-btn" id="myAttBtn">내 출석 보기</button>';
   if (!isKakao()) h += '<button class="install-link" id="installLink">홈 화면에 설치하는 방법</button>';
   h += '<div id="installSlot"></div>';
   h += '<p class="foot">살아나는교회 · 2026 대림절</p>';
@@ -682,10 +723,15 @@ function renderHome(){
   document.getElementById("pickAdult").addEventListener("click", function(){ setMode("adult"); });
   document.getElementById("pickKids").addEventListener("click", function(){ setMode("kids"); });
   document.getElementById("shareBtn").addEventListener("click", shareApp);
+  wireNameCard();
+  var qa = document.getElementById("quickAtt");
+  if (qa) qa.addEventListener("click", quickAttend);
+  document.getElementById("myAttBtn").addEventListener("click", openMyAtt);
   var il = document.getElementById("installLink");
   if (il) il.addEventListener("click", toggleInstallCard);
   renderInstallSlot();
   loadTodayCount();
+  updateQuickAtt();
 }
 
 /* 막 화면 */
@@ -824,15 +870,19 @@ function openDay(d){
     '</div>';
   document.getElementById("closeBtn").addEventListener("click", function(){ dlg.close(); });
   document.getElementById("doneBtn").addEventListener("click", function(){
-    if (state.done[d]) { delete state.done[d]; }
-    else { state.done[d] = true; toast(kids ? "⭐ 잘했어요! 별 스티커를 붙였어요" : "잘하셨어요! 오늘의 실천을 완료했습니다."); }
+    var wasDone = !!state.done[d];
+    if (wasDone) { delete state.done[d]; if (kids) removeStar(d); }
+    else { state.done[d] = true; toast(kids ? "⭐ 잘했어요! 별 스티커를 붙였어요" : "잘하셨어요! 오늘의 실천을 완료했습니다."); if (kids) saveStar(d); }
     try { localStorage.setItem("advent2026.done", JSON.stringify(state.done)); } catch(e){}
     refreshView(); openDayRefresh(d);
   });
   document.getElementById("prevDay").addEventListener("click", function(){ if (d > 1) openDay(d - 1); });
   document.getElementById("nextDay").addEventListener("click", function(){ if (d < 27) openDay(d + 1); });
   document.getElementById("refSubmit").addEventListener("click", function(){ submitRef(d); });
-  document.getElementById("attBtn").addEventListener("click", function(){ submitAttendance(d); });
+  document.getElementById("attBtn").addEventListener("click", function(){
+    var p = submitAttendance(d);
+    if (p && p.then) p.then(function(){ syncMyStars(); });
+  });
   loadAttendance(d);
   loadRefs(d);
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
@@ -979,6 +1029,198 @@ var cover = document.getElementById("cover");
 function closeCover(){ cover.classList.add("hidden"); }
 cover.addEventListener("click", closeCover);
 cover.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); closeCover(); } });
+
+/* 이름 적는 칸 */
+function nameCardHTML(){
+  var name = savedRefName();
+  if (name){
+    return '<div class="name-card" id="nameCard"><h3>이름</h3><p class="who"><b>' + escHtml(name) + '</b>님으로 함께하고 있어요.</p><button class="mini" id="nameChange">이름 바꾸기</button></div>';
+  }
+  return '<div class="name-card" id="nameCard"><h3>이름을 적어 주세요</h3><p>이름을 적으면 출석과 별이 내 이름으로 저장돼요. 한 번만 적으면 됩니다.</p><div class="row2"><input id="nameInput" type="text" maxlength="20" placeholder="이름 (예: 신현성)" /><button class="btn gold" id="nameSave">저장</button></div></div>';
+}
+function wireNameCard(){
+  var save = document.getElementById("nameSave");
+  if (save) save.addEventListener("click", function(){
+    var v = (document.getElementById("nameInput").value || "").trim();
+    if (!v){ toast("이름을 적어 주세요."); return; }
+    try { localStorage.setItem("advent2026.refName", v); } catch(e){}
+    toast("이름을 저장했습니다.");
+    syncMyStars();
+    renderHome();
+  });
+  var ch = document.getElementById("nameChange");
+  if (ch) ch.addEventListener("click", function(){
+    try { localStorage.removeItem("advent2026.refName"); } catch(e){}
+    renderHome();
+  });
+}
+
+/* 첫 화면 한 번 눌러 출석 */
+async function quickAttend(){
+  var name = savedRefName();
+  if (!name){ toast("먼저 이름을 적어 주세요."); var ni = document.getElementById("nameInput"); if (ni) ni.focus(); return; }
+  if (!supa){ toast("출석 기능 준비 중입니다. 잠시 뒤 다시 시도해 주세요."); return; }
+  var btn = document.getElementById("quickAtt");
+  var d = currentDayNumber();
+  if (btn){ btn.disabled = true; btn.textContent = "출석하는 중…"; }
+  var res = await supa.from("attendance").insert({day: d, name: name});
+  if (btn) btn.disabled = false;
+  if (res.error){
+    if (res.error.code === "23505"){ toast("이미 출석했습니다. 감사합니다!"); updateQuickAtt(); }
+    else { toast("출석하지 못했습니다. 다시 시도해 주세요."); if (btn) btn.textContent = "오늘 출석하기"; }
+    return;
+  }
+  toast("출석했습니다. 감사합니다!");
+  updateQuickAtt();
+  loadTodayCount();
+}
+async function updateQuickAtt(){
+  var btn = document.getElementById("quickAtt");
+  if (!btn) return;
+  var name = savedRefName();
+  if (!name || !supa) return;
+  try {
+    var res = await supa.from("attendance").select("id").eq("day", currentDayNumber()).eq("name", name).limit(1);
+    if (!res.error && res.data && res.data.length){
+      btn.textContent = "오늘 출석했어요 ✓";
+      btn.classList.add("done");
+      btn.disabled = true;
+    }
+  } catch(e){}
+}
+
+/* 별 저장 (어린이용) */
+function starName(){
+  var n = savedRefName();
+  if (n) return n;
+  var el = document.getElementById("attName");
+  return el ? (el.value || "").trim() : "";
+}
+async function saveStar(d){
+  var name = starName();
+  if (!name){ toast("별을 붙였어요! 아래 출석 칸에 이름을 적으면 목사님도 확인할 수 있어요."); return; }
+  if (!supa) return;
+  try { await supa.from("stars").insert({day: d, name: name}); } catch(e){}
+}
+async function removeStar(d){
+  var name = starName();
+  if (!name || !supa) return;
+  try { await supa.from("stars").delete().eq("day", d).eq("name", name); } catch(e){}
+}
+async function syncMyStars(){
+  if (state.mode !== "kids") return;
+  var name = savedRefName();
+  if (!name || !supa) return;
+  var rows = [];
+  for (var k in state.done){ if (state.done[k]) rows.push({day: parseInt(k, 10), name: name}); }
+  if (!rows.length) return;
+  try { await supa.from("stars").upsert(rows, {onConflict: "day,name"}); } catch(e){}
+}
+
+/* 내 출석 보기 */
+function openMyAtt(){
+  var b = document.getElementById("myAttBody");
+  var dlg = document.getElementById("myAttDlg");
+  var kids = state.mode === "kids";
+  b.innerHTML = '<h3>내 출석 보기</h3>' +
+    '<p class="ref-empty">이름을 적으면 27일 중 며칠 출석했는지 볼 수 있어요.</p>' +
+    '<div class="ref-form"><input id="myAttName" type="text" maxlength="20" placeholder="이름 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
+    '<button class="btn gold" id="myAttGo">보기</button></div>' +
+    '<div id="myAttResult"></div>' +
+    '<div class="row"><button class="btn" id="myAttClose" style="flex:1">닫기</button></div>';
+  document.getElementById("myAttClose").addEventListener("click", function(){ dlg.close(); });
+  document.getElementById("myAttGo").addEventListener("click", async function(){
+    var name = (document.getElementById("myAttName").value || "").trim();
+    var res = document.getElementById("myAttResult");
+    if (!name){ toast("이름을 적어 주세요."); return; }
+    res.innerHTML = '<p class="ref-empty">불러오는 중…</p>';
+    var attDays = [], starDays = [];
+    if (supa){
+      try { var r1 = await supa.from("attendance").select("day").eq("name", name); if (!r1.error) attDays = (r1.data || []).map(function(x){ return x.day; }); } catch(e){}
+      if (kids){
+        try { var r2 = await supa.from("stars").select("day").eq("name", name); if (!r2.error) starDays = (r2.data || []).map(function(x){ return x.day; }); } catch(e){}
+      }
+    }
+    if (kids){
+      for (var k in state.done){ var dn = parseInt(k, 10); if (state.done[k] && starDays.indexOf(dn) < 0) starDays.push(dn); }
+    }
+    var h = '<p style="margin:10px 0 4px"><b>' + escHtml(name) + '</b>님 · 출석 <b>' + attDays.length + '/27일</b>' + (kids ? ' · 별 <b>★ ' + starDays.length + '개</b>' : '') + '</p>';
+    h += '<div class="att-grid">';
+    for (var d = 1; d <= 27; d++){
+      var hit = attDays.indexOf(d) >= 0, st = starDays.indexOf(d) >= 0;
+      h += '<span class="' + (hit ? "hit" : "") + (st ? " star" : "") + '">' + d + (st ? '★' : (hit ? '✓' : '')) + '</span>';
+    }
+    h += '</div><p class="ref-note">✓는 출석한 날, ★는 별을 모은 날입니다.</p>';
+    res.innerHTML = h;
+  });
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  if (savedRefName()) document.getElementById("myAttGo").click();
+}
+
+/* 목사님 확인 (비밀번호) */
+var ADMIN_HASH = "bec9840d05478fabb60a9b95965686b1b17c6261bc2d458c1138f381326391d4";
+async function sha256hex(str){
+  try {
+    if (!window.crypto || !crypto.subtle) return null;
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  } catch(e){ return null; }
+}
+function openPw(){
+  var b = document.getElementById("pwBody");
+  var dlg = document.getElementById("pwDlg");
+  b.innerHTML = '<h3>목사님 확인</h3><p class="ref-empty">목사님만 볼 수 있습니다. 운영자 키를 입력해 주세요.</p>' +
+    '<input class="pw-input" id="pwInput" type="password" inputmode="numeric" placeholder="운영자 키" autocomplete="off" />' +
+    '<div class="row" style="margin-top:14px"><button class="btn gold" id="pwOk" style="flex:1">확인</button><button class="btn" id="pwClose">닫기</button></div>';
+  document.getElementById("pwClose").addEventListener("click", function(){ dlg.close(); });
+  document.getElementById("pwOk").addEventListener("click", async function(){
+    var v = (document.getElementById("pwInput").value || "").trim();
+    if (!v){ toast("운영자 키를 입력해 주세요."); return; }
+    var h = await sha256hex(v);
+    if (h && h === ADMIN_HASH){ dlg.close(); openAdminBoard(); }
+    else { toast("비밀번호가 맞지 않습니다."); }
+  });
+  document.getElementById("pwInput").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("pwOk").click(); });
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function groupByName(rows){
+  var m = {};
+  rows.forEach(function(r){ if (!m[r.name]) m[r.name] = []; m[r.name].push(r.day); });
+  var arr = Object.keys(m).map(function(n){ return {name: n, days: m[n].sort(function(a, b){ return a - b; })}; });
+  arr.sort(function(a, b){ return b.days.length - a.days.length; });
+  return arr;
+}
+async function openAdminBoard(){
+  var b = document.getElementById("adminBody");
+  var dlg = document.getElementById("adminDlg");
+  b.innerHTML = '<h3>목사님 확인</h3><p class="ref-empty">불러오는 중…</p>';
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  var stars = [], atts = [];
+  if (supa){
+    try { var r1 = await supa.from("stars").select("day,name").order("name", {ascending: true}); if (!r1.error) stars = r1.data || []; } catch(e){}
+    try { var r2 = await supa.from("attendance").select("day,name").order("name", {ascending: true}); if (!r2.error) atts = r2.data || []; } catch(e){}
+  }
+  var sg = groupByName(stars), ag = groupByName(atts);
+  var h = '<h3>목사님 확인</h3>';
+  h += '<h4>별 모으기 현황</h4>';
+  if (!sg.length) h += '<p class="ref-empty">아직 모은 별이 없습니다.</p>';
+  else {
+    h += '<table class="admin-table"><tr><th>이름</th><th>별</th><th>날짜</th></tr>';
+    sg.forEach(function(g){ h += '<tr><td><b>' + escHtml(g.name) + '</b></td><td>★ ' + g.days.length + '개</td><td><span class="days">' + g.days.join(", ") + '일</span></td></tr>'; });
+    h += '</table>';
+  }
+  h += '<h4>출석 현황</h4>';
+  if (!ag.length) h += '<p class="ref-empty">아직 출석 기록이 없습니다.</p>';
+  else {
+    h += '<table class="admin-table"><tr><th>이름</th><th>출석</th><th>날짜</th></tr>';
+    ag.forEach(function(g){ h += '<tr><td><b>' + escHtml(g.name) + '</b></td><td>' + g.days.length + '/27일</td><td><span class="days">' + g.days.join(", ") + '일</span></td></tr>'; });
+    h += '</table>';
+  }
+  h += '<div class="row"><button class="btn" id="adminClose" style="flex:1">닫기</button></div>';
+  b.innerHTML = h;
+  document.getElementById("adminClose").addEventListener("click", function(){ dlg.close(); });
+}
+document.getElementById("adminLink").addEventListener("click", openPw);
 
 showHome();
 
