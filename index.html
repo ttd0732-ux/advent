@@ -175,6 +175,20 @@
   .video-in{animation:videoIn .45s ease-out both}
   @keyframes videoOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.97)}}
   @keyframes videoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  /* 문 열기 (날짜 묵상) — 와인빛 벨벳 문 + 금색 테두리, 엘리강스 */
+  #doorFx{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;border-radius:18px}
+  #doorFx .door{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .8s cubic-bezier(.65,0,.25,1);background:linear-gradient(90deg,#5e1220,#7d1a2c 45%,#8f2438);box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+  #doorFx .door-l{left:0;border-right:1px solid rgba(240,215,154,.55)}
+  #doorFx .door-r{right:0;border-left:1px solid rgba(240,215,154,.55);background:linear-gradient(270deg,#5e1220,#7d1a2c 45%,#8f2438)}
+  #doorFx .door::before{content:"";position:absolute;inset:14px 10px;border:1px solid rgba(240,215,154,.5);border-radius:8px;pointer-events:none}
+  #doorFx .door::after{content:"✦";position:absolute;top:50%;margin-top:-14px;font-size:26px;color:#f0d79a;text-shadow:0 0 12px rgba(240,215,154,.9)}
+  #doorFx .door-l::after{right:16px}
+  #doorFx .door-r::after{left:16px}
+  #doorFx .door-glow{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,#f0d79a 20%,#f0d79a 80%,transparent);box-shadow:0 0 24px 6px rgba(240,215,154,.55);opacity:0;transition:opacity .4s}
+  #doorFx.open .door-l{transform:translateX(-102%)}
+  #doorFx.open .door-r{transform:translateX(102%)}
+  #doorFx.open .door-glow{opacity:1}
+  .share-day{width:100%;margin:0 0 10px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:11px 14px;font-size:15px;font-weight:700}
   #cover .tree{width:150px;height:auto;margin:4px 0 16px;filter:drop-shadow(0 0 18px rgba(240,215,154,.35))}
   #cover .tree-star{animation:starGlow 2.4s ease-in-out infinite;transform-origin:100px 22px}
   @keyframes starGlow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.65;transform:scale(1.18)}}
@@ -367,6 +381,7 @@
 
 <dialog id="sheetDlg">
   <div class="sheet" id="sheetBody"></div>
+  <div id="doorFx" aria-hidden="true" style="display:none"><div class="door door-l"></div><div class="door door-r"></div><div class="door-glow"></div></div>
 </dialog>
 <dialog id="myAttDlg">
   <div class="sheet" id="myAttBody"></div>
@@ -563,6 +578,17 @@ var DAYS = [
 var START = new Date(2026, 10, 29); /* 11월 29일 */
 function dayDate(d){ var t = new Date(START.getTime()); t.setDate(t.getDate() + (d - 1)); return t; }
 function fmtDate(dt){ return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일"; }
+function isoDate(dt){ var m = dt.getMonth() + 1, d = dt.getDate(); return dt.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (d < 10 ? "0" + d : d); }
+function dayFromHash(){
+  var m = (location.hash || "").match(/^#(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return 0;
+  var y = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1, da = parseInt(m[3], 10);
+  for (var i = 0; i < DAYS.length; i++){
+    var dt = dayDate(DAYS[i].day);
+    if (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === da) return DAYS[i].day;
+  }
+  return 0;
+}
 var WEEK = ["주일","월요일","화요일","수요일","목요일","금요일","토요일"];
 function todayKST(){
   var now = new Date();
@@ -647,6 +673,7 @@ async function loadRefs(d){
   list.innerHTML = h;
 }
 async function submitRef(d){
+  if (!state.preview && !isToday(d)){ toast("오늘 날짜가 지나 묵상 나눔을 할 수 없습니다."); return; }
   var nameEl = document.getElementById("attName"), textEl = document.getElementById("refText");
   var name = (nameEl.value || "").trim(), text = (textEl.value || "").trim();
   if (!name){ toast("이름을 적어 주세요."); nameEl.focus(); return; }
@@ -685,6 +712,7 @@ async function loadAttendance(d){
   box.innerHTML = h + '</div>';
 }
 async function submitAttendance(d){
+  if (!state.preview && !isToday(d)){ toast("오늘 날짜가 지나 출석할 수 없습니다."); return; }
   var nameEl = document.getElementById("attName");
   var name = (nameEl.value || "").trim();
   if (!name){ toast("이름을 적어 주세요."); nameEl.focus(); return; }
@@ -739,6 +767,30 @@ function toast(msg){
   var t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
   setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+
+function playDoor(){
+  var fx = document.getElementById("doorFx");
+  if (!fx) return;
+  fx.style.display = "block";
+  fx.classList.remove("open");
+  void fx.offsetWidth;
+  setTimeout(function(){ fx.classList.add("open"); }, 60);
+  setTimeout(function(){ fx.style.display = "none"; fx.classList.remove("open"); }, 950);
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+function shareDay(d){
+  var url = location.origin + location.pathname + "#" + isoDate(dayDate(d));
+  function done(){ toast("이 날짜 주소를 복사했어요. 카톡에 붙여넣어 보내세요."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url); done(); });
+  } else { fallbackCopy(url); done(); }
 }
 
 function phase(){
@@ -823,7 +875,7 @@ function renderHome(){
   document.getElementById("home").innerHTML = h;
   document.getElementById("enterBtn").addEventListener("click", function(){
     var p = phase();
-    if (p === "during") openDay(currentDayNumber(), true);
+    if (p === "during") goAct(currentAct());
     else if (p === "after") goAct(1);
     else goAct(currentAct());
   });
@@ -968,6 +1020,20 @@ function openDay(d, turn){
   var kids = state.mode === "kids";
   var act = ACTS[x.act - 1];
   var done = !!state.done[d];
+  var past = !state.preview && !isToday(d);
+  var attForm = past
+    ? '<p class="ref-empty">오늘 날짜가 지나 출석할 수 없습니다. 묵상은 다시 읽을 수 있습니다.</p>'
+    : '<div class="ref-form">' +
+        '<input id="attName" type="text" maxlength="20" placeholder="이름 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
+        '<button class="btn gold" id="attBtn">출석했어요</button>' +
+      '</div>';
+  var refForm = past
+    ? '<p class="ref-empty">오늘 날짜가 지나 묵상 나눔을 할 수 없습니다. 묵상은 다시 읽을 수 있습니다.</p>'
+    : '<div class="ref-form">' +
+        '<textarea id="refText" rows="2" maxlength="200" placeholder="오늘 묵상을 통해 느낀 점, 실천할 점을 2줄로 적어 주세요."></textarea>' +
+        '<button class="btn gold" id="refSubmit">느낀점 공유하기</button>' +
+        '<p class="ref-note">이름과 느낀점은 이 앱을 여는 모든 성도에게 보입니다.</p>' +
+      '</div>';
   var img = kids ? '<img class="k-img" src="img/kids/' + String(d).padStart(2, "0") + '.jpg" alt="' + x.person + ' 이야기 그림" onerror="this.style.display=\'none\'" />' : "";
   var doneBtn = kids
     ? '<button class="done-star' + (done ? " on" : "") + '" id="doneBtn"><span class="st">' + (done ? "★" : "☆") + '</span> ' + (done ? "별 스티커 붙였어요!" : "해 봤어요 · 별 스티커 붙이기") + '</button>'
@@ -987,17 +1053,11 @@ function openDay(d, turn){
     '<p class="prayer">' + x.prayer + '</p>' +
     '<h4>오늘의 출석</h4>' +
     '<div id="attList"><p class="ref-empty">불러오는 중…</p></div>' +
-    '<div class="ref-form">' +
-      '<input id="attName" type="text" maxlength="20" placeholder="이름 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
-      '<button class="btn gold" id="attBtn">출석했어요</button>' +
-    '</div>' +
+    attForm +
     '<h4>오늘 묵상을 통해 느낀점 (2줄, 성도들과 공유)</h4>' +
     '<div id="refList"><p class="ref-empty">불러오는 중…</p></div>' +
-    '<div class="ref-form">' +
-      '<textarea id="refText" rows="2" maxlength="200" placeholder="오늘 묵상을 통해 느낀 점, 실천할 점을 2줄로 적어 주세요."></textarea>' +
-      '<button class="btn gold" id="refSubmit">느낀점 공유하기</button>' +
-      '<p class="ref-note">이름과 느낀점은 이 앱을 여는 모든 성도에게 보입니다.</p>' +
-    '</div>' +
+    refForm +
+    '<button class="share-day" id="shareDayBtn">📤 이 칸 보내기</button>' +
     '<div class="row day-nav">' +
       '<button class="btn" id="prevDay"' + (d <= 1 ? " disabled" : "") + '>← 이전 날</button>' +
       '<button class="btn" id="nextDay"' + (d >= 27 ? " disabled" : "") + '>다음 날 →</button>' +
@@ -1013,15 +1073,22 @@ function openDay(d, turn){
   });
   document.getElementById("prevDay").addEventListener("click", function(){ if (d > 1) turnDay(d - 1); });
   document.getElementById("nextDay").addEventListener("click", function(){ if (d < 27) turnDay(d + 1); });
-  document.getElementById("refSubmit").addEventListener("click", function(){ submitRef(d); });
-  document.getElementById("attBtn").addEventListener("click", function(){
-    var p = submitAttendance(d);
-    if (p && p.then) p.then(function(){ syncMyStars(); });
-  });
+  if (!past){
+    document.getElementById("refSubmit").addEventListener("click", function(){ submitRef(d); });
+    document.getElementById("attBtn").addEventListener("click", function(){
+      var p = submitAttendance(d);
+      if (p && p.then) p.then(function(){ syncMyStars(); });
+    });
+  }
+  document.getElementById("shareDayBtn").addEventListener("click", function(){ shareDay(d); });
   loadAttendance(d);
   loadRefs(d);
+  var wasOpen = dlg.open;
+  try { history.replaceState(null, "", "#" + isoDate(dayDate(d))); } catch(e){}
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-  if (turn){
+  if (!wasOpen){
+    playDoor();
+  } else if (turn){
     var sb = document.getElementById("sheetBody");
     if (sb){ sb.classList.remove("video-out"); sb.classList.add("video-in"); setTimeout(function(){ sb.classList.remove("video-in"); }, 500); }
   }
@@ -1037,6 +1104,7 @@ function openDayRefresh(d){
   openDay(d);
 }
 dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", function(){ try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} });
 
 /* 막 넘기기: 스와이프 + 방향키 */
 (function(){
@@ -1225,6 +1293,11 @@ function closeCover(){
     cover.classList.add("hidden");
     cover.classList.remove("page-turn-out");
     home.classList.remove("page-turn-in");
+    if (!window.__deepOpened){
+      window.__deepOpened = true;
+      var dd = dayFromHash();
+      if (dd && isUnlocked(dd)) setTimeout(function(){ openDay(dd, true); }, 350);
+    }
   }, 420);
 }
 cover.addEventListener("click", closeCover);
