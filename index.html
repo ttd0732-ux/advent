@@ -1433,12 +1433,18 @@ async function openAdminBoard(){
   var rg = groupRefsByName(refs);
   if (!rg.length) h += '<p class="ref-empty">아직 쓴 묵상글이 없습니다.</p>';
   else {
+    h += '<table class="admin-table"><tr><th>이름</th><th>묵상글</th><th>날짜</th></tr>';
     rg.forEach(function(g){
-      h += '<div class="ref-person"><b>' + escHtml(g.name) + '</b> · 묵상글 ' + g.items.length + '개</div>';
-      g.items.forEach(function(r){
-        var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
-        h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + '</div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
-      });
+      h += '<tr><td><b>' + escHtml(g.name) + '</b></td><td>✎ ' + g.items.length + '개</td><td><span class="days">' + g.items.map(function(r){ return r.day; }).join(", ") + '일</span></td></tr>';
+    });
+    h += '</table>';
+  }
+  h += '<h4>느낀점</h4>';
+  if (!refs.length) h += '<p class="ref-empty">아직 쓴 느낀점이 없습니다.</p>';
+  else {
+    refs.forEach(function(r){
+      var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
+      h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + ' · <b>' + escHtml(r.name) + '</b></div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
     });
   }
   h += '<div class="row"><button class="btn" id="adminClose" style="flex:1">닫기</button></div>';
