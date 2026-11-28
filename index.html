@@ -122,6 +122,9 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#f0d79a;color:#231a05;font-weight:700;font-size:14.5px;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .ref-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;word-break:keep-all}
+  .ref-meta{color:var(--gold);font-size:13px;margin-bottom:4px}
+  .ref-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+  .ref-person{font-size:15.5px;margin:16px 0 8px;color:var(--gold2)}
   .ref-head{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--gold2);margin-bottom:4px}
   .ref-head span{color:var(--soft);font-weight:400}
   .ref-item p{margin:0;white-space:pre-wrap}
@@ -1327,23 +1330,32 @@ function openMyAtt(){
     var res = document.getElementById("myAttResult");
     if (!name){ toast("이름을 적어 주세요."); return; }
     res.innerHTML = '<p class="ref-empty">불러오는 중…</p>';
-    var attDays = [], starDays = [];
+    var attDays = [], starDays = [], refList = [];
     if (supa){
       try { var r1 = await supa.from("attendance").select("day").eq("name", name); if (!r1.error) attDays = (r1.data || []).map(function(x){ return x.day; }); } catch(e){}
       if (kids){
         try { var r2 = await supa.from("stars").select("day").eq("name", name); if (!r2.error) starDays = (r2.data || []).map(function(x){ return x.day; }); } catch(e){}
       }
+      try { var r3 = await supa.from("reflections").select("day,content").eq("name", name).order("day", {ascending: true}); if (!r3.error) refList = r3.data || []; } catch(e){}
     }
+    var refDays = refList.map(function(x){ return x.day; });
     if (kids){
       for (var k in state.done){ var dn = parseInt(k, 10); if (state.done[k] && starDays.indexOf(dn) < 0) starDays.push(dn); }
     }
-    var h = '<p style="margin:10px 0 4px"><b>' + escHtml(name) + '</b>님 · 출석 <b>' + attDays.length + '/27일</b>' + (kids ? ' · 별 <b>★ ' + starDays.length + '개</b>' : '') + '</p>';
+    var h = '<p style="margin:10px 0 4px"><b>' + escHtml(name) + '</b>님 · 출석 <b>' + attDays.length + '/27일</b>' + (kids ? ' · 별 <b>★ ' + starDays.length + '개</b>' : '') + ' · 묵상글 <b>✎ ' + refList.length + '개</b></p>';
     h += '<div class="att-grid">';
     for (var d = 1; d <= 27; d++){
-      var hit = attDays.indexOf(d) >= 0, st = starDays.indexOf(d) >= 0;
-      h += '<span class="' + (hit ? "hit" : "") + (st ? " star" : "") + '">' + d + (st ? '★' : (hit ? '✓' : '')) + '</span>';
+      var hit = attDays.indexOf(d) >= 0, st = starDays.indexOf(d) >= 0, rf = refDays.indexOf(d) >= 0;
+      h += '<span class="' + (hit ? "hit" : "") + (st ? " star" : "") + '">' + d + (st ? '★' : (hit ? '✓' : '')) + (rf ? '✎' : '') + '</span>';
     }
-    h += '</div><p class="ref-note">✓는 출석한 날, ★는 별을 모은 날입니다.</p>';
+    h += '</div><p class="ref-note">✓는 출석한 날, ★는 별을 모은 날, ✎는 묵상글을 쓴 날입니다.</p>';
+    if (refList.length){
+      h += '<h4>내 묵상글</h4>';
+      refList.forEach(function(r){
+        var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
+        h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + '</div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
+      });
+    }
     res.innerHTML = h;
   });
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
@@ -1383,6 +1395,13 @@ function groupByName(rows){
   arr.sort(function(a, b){ return b.days.length - a.days.length; });
   return arr;
 }
+function groupRefsByName(rows){
+  var m = {};
+  rows.forEach(function(r){ if (!m[r.name]) m[r.name] = []; m[r.name].push(r); });
+  var arr = Object.keys(m).map(function(n){ return {name: n, items: m[n].sort(function(a, b){ return a.day - b.day; })}; });
+  arr.sort(function(a, b){ return b.items.length - a.items.length; });
+  return arr;
+}
 async function openAdminBoard(){
   var b = document.getElementById("adminBody");
   var dlg = document.getElementById("adminDlg");
@@ -1410,12 +1429,16 @@ async function openAdminBoard(){
     ag.forEach(function(g){ h += '<tr><td><b>' + escHtml(g.name) + '</b></td><td>' + g.days.length + '/27일</td><td><span class="days">' + g.days.join(", ") + '일</span></td></tr>'; });
     h += '</table>';
   }
-  h += '<h4>느낀점</h4>';
-  if (!refs.length) h += '<p class="ref-empty">아직 쓴 느낀점이 없습니다.</p>';
+  h += '<h4>묵상글 현황</h4>';
+  var rg = groupRefsByName(refs);
+  if (!rg.length) h += '<p class="ref-empty">아직 쓴 묵상글이 없습니다.</p>';
   else {
-    refs.forEach(function(r){
-      var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
-      h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + ' · <b>' + escHtml(r.name) + '</b></div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
+    rg.forEach(function(g){
+      h += '<div class="ref-person"><b>' + escHtml(g.name) + '</b> · 묵상글 ' + g.items.length + '개</div>';
+      g.items.forEach(function(r){
+        var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
+        h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + '</div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
+      });
     });
   }
   h += '<div class="row"><button class="btn" id="adminClose" style="flex:1">닫기</button></div>';
