@@ -254,10 +254,14 @@
   .home-link{display:block;margin:18px auto 0;background:none;border:0;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 
   /* 막 커튼 */
-  .curtain{position:fixed;inset:0;z-index:45;background:#050f0a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
-  .curtain.show{opacity:1}
-  .curtain .cn{font-family:"Noto Serif KR",serif;font-size:30px;font-weight:900;color:var(--gold2);word-break:keep-all;padding:0 24px}
-  .curtain .ct{color:var(--muted);font-size:15px;margin-top:8px}
+  /* 빨간 커튼 (막 열릴 때 양쪽으로 열리는 극장 커튼) */
+  #curtain{position:fixed;inset:0;z-index:55;pointer-events:none;display:flex}
+  #curtain .cur-panel{flex:1;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+  #curtain .cur-panel.left{background:repeating-linear-gradient(90deg,#8a1f1f 0 26px,#a83232 26px 52px);border-right:3px solid #d9b26a;transform:translateX(-102%)}
+  #curtain .cur-panel.right{background:repeating-linear-gradient(270deg,#8a1f1f 0 26px,#a83232 26px 52px);border-left:3px solid #d9b26a;transform:translateX(102%)}
+  #curtain.fast .cur-panel{transition-duration:.45s}
+  #curtain.closed .cur-panel.left{transform:translateX(0)}
+  #curtain.closed .cur-panel.right{transform:translateX(0)}
 
   /* 묵상 시트 추가 */
   .k-img{width:100%;border-radius:14px;display:block;margin:0 0 14px}
@@ -358,7 +362,7 @@
 <dialog id="adminDlg">
   <div class="sheet" id="adminBody"></div>
 </dialog>
-<div class="curtain" id="curtain"><div class="cn" id="curtainN"></div><div class="ct" id="curtainT"></div></div>
+<div id="curtain" aria-hidden="true"><div class="cur-panel left"></div><div class="cur-panel right"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -911,16 +915,16 @@ function showAct(){
   window.scrollTo({top: 0});
 }
 function goAct(n){
-  var v = document.getElementById("actView");
-  v.classList.add("page-turn-out");
+  var c = document.getElementById("curtain");
+  c.classList.add("fast");
+  c.classList.add("closed");
   setTimeout(function(){
     renderAct(n);
     showAct();
     setMusic();
-    v.classList.remove("page-turn-out");
-    v.classList.add("page-turn-in");
-    setTimeout(function(){ v.classList.remove("page-turn-in"); }, 520);
-  }, 380);
+    c.classList.remove("fast");
+    c.classList.remove("closed");
+  }, 480);
 }
 function refreshView(){
   if (state.view === "act") renderAct(state.act);
