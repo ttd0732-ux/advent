@@ -725,7 +725,7 @@ function renderHome(){
   document.getElementById("home").innerHTML = h;
   document.getElementById("enterBtn").addEventListener("click", function(){
     var p = phase();
-    if (p === "during") openDay(currentDayNumber());
+    if (p === "during") openDay(currentDayNumber(), true);
     else if (p === "after") goAct(1);
     else goAct(currentAct());
   });
@@ -788,7 +788,7 @@ function renderAct(n){
   h += '</div>';
   document.getElementById("actView").innerHTML = h;
   var tiles = document.querySelectorAll("#actView .day");
-  for (var i = 0; i < tiles.length; i++) tiles[i].addEventListener("click", function(){ openDay(parseInt(this.getAttribute("data-day"), 10)); });
+  for (var i = 0; i < tiles.length; i++) tiles[i].addEventListener("click", function(){ openDay(parseInt(this.getAttribute("data-day"), 10), true); });
   var mapBtns = document.querySelectorAll("#actView .act-map button");
   for (var j = 0; j < mapBtns.length; j++) mapBtns[j].addEventListener("click", function(){ goAct(parseInt(this.getAttribute("data-act"), 10)); });
   document.getElementById("prevAct").addEventListener("click", function(){ if (state.act > 1) goAct(state.act - 1); });
@@ -797,12 +797,30 @@ function renderAct(n){
 }
 
 function showHome(){
-  state.view = "home";
-  document.getElementById("home").hidden = false;
-  document.getElementById("actView").hidden = true;
-  document.getElementById("notice").hidden = true;
-  renderHome();
-  window.scrollTo({top: 0});
+  var act = document.getElementById("actView");
+  var home = document.getElementById("home");
+  var fromAct = !act.hidden;
+  if (fromAct){
+    act.classList.add("page-turn-out");
+    setTimeout(function(){
+      state.view = "home";
+      home.hidden = false;
+      act.hidden = true;
+      document.getElementById("notice").hidden = true;
+      renderHome();
+      act.classList.remove("page-turn-out");
+      home.classList.add("page-turn-in");
+      setTimeout(function(){ home.classList.remove("page-turn-in"); }, 520);
+      window.scrollTo({top: 0});
+    }, 380);
+  } else {
+    state.view = "home";
+    home.hidden = false;
+    act.hidden = true;
+    document.getElementById("notice").hidden = true;
+    renderHome();
+    window.scrollTo({top: 0});
+  }
 }
 function showAct(){
   state.view = "act";
@@ -829,7 +847,7 @@ function refreshView(){
 
 /* 묵상 열기 */
 var dlg = document.getElementById("sheetDlg");
-function openDay(d){
+function openDay(d, turn){
   var x = null;
   for (var i = 0; i < DAYS.length; i++) if (DAYS[i].day === d) x = DAYS[i];
   if (!x) return;
@@ -884,8 +902,8 @@ function openDay(d){
     try { localStorage.setItem("advent2026.done", JSON.stringify(state.done)); } catch(e){}
     refreshView(); openDayRefresh(d);
   });
-  document.getElementById("prevDay").addEventListener("click", function(){ if (d > 1) openDay(d - 1); });
-  document.getElementById("nextDay").addEventListener("click", function(){ if (d < 27) openDay(d + 1); });
+  document.getElementById("prevDay").addEventListener("click", function(){ if (d > 1) turnDay(d - 1); });
+  document.getElementById("nextDay").addEventListener("click", function(){ if (d < 27) turnDay(d + 1); });
   document.getElementById("refSubmit").addEventListener("click", function(){ submitRef(d); });
   document.getElementById("attBtn").addEventListener("click", function(){
     var p = submitAttendance(d);
@@ -894,6 +912,15 @@ function openDay(d){
   loadAttendance(d);
   loadRefs(d);
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  if (turn){
+    var sb = document.getElementById("sheetBody");
+    if (sb){ sb.classList.remove("page-turn-out"); sb.classList.add("page-turn-in"); setTimeout(function(){ sb.classList.remove("page-turn-in"); }, 520); }
+  }
+}
+function turnDay(nd){
+  var sb = document.getElementById("sheetBody");
+  if (sb) sb.classList.add("page-turn-out");
+  setTimeout(function(){ openDay(nd, true); }, 300);
 }
 function openDayRefresh(d){
   var wasOpen = dlg.open;
