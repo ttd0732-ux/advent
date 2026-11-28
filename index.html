@@ -1195,10 +1195,11 @@ async function openAdminBoard(){
   var dlg = document.getElementById("adminDlg");
   b.innerHTML = '<h3>목사님 확인</h3><p class="ref-empty">불러오는 중…</p>';
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-  var stars = [], atts = [];
+  var stars = [], atts = [], refs = [];
   if (supa){
     try { var r1 = await supa.from("stars").select("day,name").order("name", {ascending: true}); if (!r1.error) stars = r1.data || []; } catch(e){}
     try { var r2 = await supa.from("attendance").select("day,name").order("name", {ascending: true}); if (!r2.error) atts = r2.data || []; } catch(e){}
+    try { var r3 = await supa.from("reflections").select("day,name,content").order("day", {ascending: false}); if (!r3.error) refs = r3.data || []; } catch(e){}
   }
   var sg = groupByName(stars), ag = groupByName(atts);
   var h = '<h3>목사님 확인</h3>';
@@ -1215,6 +1216,14 @@ async function openAdminBoard(){
     h += '<table class="admin-table"><tr><th>이름</th><th>출석</th><th>날짜</th></tr>';
     ag.forEach(function(g){ h += '<tr><td><b>' + escHtml(g.name) + '</b></td><td>' + g.days.length + '/27일</td><td><span class="days">' + g.days.join(", ") + '일</span></td></tr>'; });
     h += '</table>';
+  }
+  h += '<h4>느낀점</h4>';
+  if (!refs.length) h += '<p class="ref-empty">아직 쓴 느낀점이 없습니다.</p>';
+  else {
+    refs.forEach(function(r){
+      var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
+      h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + ' · <b>' + escHtml(r.name) + '</b></div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
+    });
   }
   h += '<div class="row"><button class="btn" id="adminClose" style="flex:1">닫기</button></div>';
   b.innerHTML = h;
