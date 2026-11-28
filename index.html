@@ -262,6 +262,10 @@
   #curtain.fast .cur-panel{transition-duration:.45s}
   #curtain.closed .cur-panel.left{transform:translateX(0)}
   #curtain.closed .cur-panel.right{transform:translateX(0)}
+  #curtain .cur-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;opacity:0;transition:opacity .3s;pointer-events:none}
+  #curtain.closed .cur-title{opacity:1}
+  #curtain .ct-n{font-family:"Noto Serif KR",serif;font-size:30px;font-weight:900;color:#f0d79a;word-break:keep-all;padding:0 24px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  #curtain .ct-t{color:#f3ecd9;font-size:15px;margin-top:8px}
 
   /* 묵상 시트 추가 */
   .k-img{width:100%;border-radius:14px;display:block;margin:0 0 14px}
@@ -362,7 +366,7 @@
 <dialog id="adminDlg">
   <div class="sheet" id="adminBody"></div>
 </dialog>
-<div id="curtain" aria-hidden="true"><div class="cur-panel left"></div><div class="cur-panel right"></div></div>
+<div id="curtain" aria-hidden="true"><div class="cur-panel left"></div><div class="cur-panel right"></div><div class="cur-title"><div class="ct-n" id="curtainN"></div><div class="ct-t" id="curtainT"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -916,6 +920,9 @@ function showAct(){
 }
 function goAct(n){
   var c = document.getElementById("curtain");
+  var act = ACTS[n - 1];
+  document.getElementById("curtainN").textContent = act.title;
+  document.getElementById("curtainT").textContent = act.theme;
   c.classList.add("fast");
   c.classList.add("closed");
   setTimeout(function(){
@@ -924,7 +931,7 @@ function goAct(n){
     setMusic();
     c.classList.remove("fast");
     c.classList.remove("closed");
-  }, 480);
+  }, 1100);
 }
 function refreshView(){
   if (state.view === "act") renderAct(state.act);
