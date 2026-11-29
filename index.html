@@ -700,6 +700,27 @@ function markDone(d){
     }
   }
 }
+/* 내 출석·느낀점 기록을 불러와 완료(보라)로 표시 (이미 한 날짜 소급 적용) */
+async function syncDoneFromSupa(){
+  var name = savedRefName();
+  if (!name || !supa) return;
+  try {
+    var changed = false;
+    var a = await supa.from("attendance").select("day").eq("name", name);
+    var r = await supa.from("reflections").select("day").eq("name", name);
+    var days = {};
+    (a.data || []).forEach(function(x){ days[x.day] = true; });
+    (r.data || []).forEach(function(x){ days[x.day] = true; });
+    for (var d in days){
+      var dn = parseInt(d, 10);
+      if (dn >= 1 && dn <= 27 && !state.done[dn]){ state.done[dn] = true; changed = true; }
+    }
+    if (changed){
+      try { localStorage.setItem("advent2026.done", JSON.stringify(state.done)); } catch(e){}
+      refreshView();
+    }
+  } catch(e){}
+}
 async function submitRef(d){
   if (!state.preview && !isToday(d)){ toast("오늘 날짜가 지나 묵상 나눔을 할 수 없습니다."); return; }
   var nameEl = document.getElementById("attName"), textEl = document.getElementById("refText");
@@ -1349,6 +1370,7 @@ function wireNameCard(){
     try { localStorage.setItem("advent2026.refName", v); } catch(e){}
     toast("이름을 저장했습니다.");
     syncMyStars();
+    syncDoneFromSupa();
     renderHome();
   });
   var ch = document.getElementById("nameChange");
@@ -1562,6 +1584,7 @@ async function openAdminBoard(){
 document.getElementById("adminLink").addEventListener("click", openPw);
 
 showHome();
+syncDoneFromSupa();
 
 </script>
 </body>
