@@ -137,6 +137,10 @@
   .ref-head{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--gold2);margin-bottom:4px}
   .ref-head span{color:var(--soft);font-weight:400}
   .ref-item p{margin:0;white-space:pre-wrap}
+  .ref-edit{background:transparent;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:2px 10px;font-size:12.5px;margin-left:6px;cursor:pointer}
+  .ref-edit-box textarea{width:100%;background:#0a2016;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:15px;padding:12px 14px;box-sizing:border-box;resize:vertical;min-height:72px;line-height:1.6}
+  .ref-edit-btns{display:flex;gap:8px;margin-top:8px}
+  .ref-edit-btns .btn{flex:1}
   .ref-empty{color:var(--soft);font-size:14px;margin:0 0 12px}
   .ref-form{text-align:center}
   .ref-form input,.ref-form textarea{width:100%;background:#0a2016;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:15px;padding:12px 14px;margin:0 0 8px;box-sizing:border-box;text-align:left}
@@ -662,7 +666,7 @@ async function loadRefs(d){
     return;
   }
   list.innerHTML = '<p class="ref-empty">불러오는 중…</p>';
-  var res = await supa.from("reflections").select("name,content,created_at").eq("day", d).order("created_at", {ascending:true});
+  var res = await supa.from("reflections").select("id,name,content,created_at").eq("day", d).order("created_at", {ascending:true});
   if (res.error){
     list.innerHTML = '<p class="ref-empty">느낀점을 불러오지 못했습니다. 다시 열어 주세요.</p>';
     return;
@@ -673,6 +677,7 @@ async function loadRefs(d){
     return;
   }
   var h = "";
+  var myName = savedRefName();
   rows.forEach(function(r){
     var when = "";
     try {
@@ -680,9 +685,45 @@ async function loadRefs(d){
       when = (t.getMonth() + 1) + "월 " + t.getDate() + "일 " +
         String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
     } catch(e){}
-    h += '<div class="ref-item"><div class="ref-head"><b>' + escHtml(r.name) + '</b><span>' + when + '</span></div><p>' + escHtml(r.content) + '</p></div>';
+    var mine = myName && r.name === myName;
+    var editBtn = mine ? ' <button class="ref-edit" data-id="' + r.id + '">수정</button>' : '';
+    h += '<div class="ref-item" data-rid="' + r.id + '"><div class="ref-head"><b>' + escHtml(r.name) + '</b><span>' + when + editBtn + '</span></div><p>' + escHtml(r.content) + '</p></div>';
   });
   list.innerHTML = h;
+  var btns = list.querySelectorAll(".ref-edit");
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){ startRefEdit(b, d); });
+  });
+}
+
+/* 내 느낀점 수정 (수정 버튼 → 글 고쳐서 저장) */
+function startRefEdit(btn, d){
+  var item = btn.closest(".ref-item");
+  if (!item) return;
+  var id = btn.getAttribute("data-id");
+  var p = item.querySelector("p");
+  if (!p) return;
+  var cur = p.textContent;
+  var box = document.createElement("div");
+  box.className = "ref-edit-box";
+  box.innerHTML = '<textarea rows="3">' + escHtml(cur) + '</textarea>' +
+    '<div class="ref-edit-btns"><button class="btn gold" data-act="save">저장</button>' +
+    '<button class="btn" data-act="cancel">취소</button></div>';
+  item.replaceChild(box, p);
+  btn.style.display = "none";
+  var ta = box.querySelector("textarea");
+  ta.focus();
+  box.querySelector('[data-act="cancel"]').addEventListener("click", function(){ loadRefs(d); });
+  box.querySelector('[data-act="save"]').addEventListener("click", function(){ saveRefEdit(id, d, ta.value); });
+}
+async function saveRefEdit(id, d, text){
+  text = (text || "").trim();
+  if (!text){ toast("느낀점을 적어 주세요."); return; }
+  if (!supa){ toast("공유 기능 준비 중입니다."); return; }
+  var res = await supa.from("reflections").update({content: text}).eq("id", id);
+  if (res.error){ toast("수정하지 못했습니다. 다시 시도해 주세요."); return; }
+  toast("느낀점을 수정했습니다.");
+  loadRefs(d);
 }
 /* 출석·느낀점을 하면 그날을 완료(보라)로 표시 */
 function markDone(d){
@@ -700,7 +741,7 @@ function markDone(d){
     }
   }
 }
-/* 내 출석·느낀점 기록을 불러와 완료(보라)로 표시 (이미 한 날짜 소급 적용) */
+/* 내 출석·느낀점·별 기록을 불러와 완료(보라)로 표시 (이미 한 날짜 소급 적용) */
 async function syncDoneFromSupa(){
   var name = savedRefName();
   if (!name || !supa) return;
@@ -708,12 +749,21 @@ async function syncDoneFromSupa(){
     var changed = false;
     var a = await supa.from("attendance").select("day").eq("name", name);
     var r = await supa.from("reflections").select("day").eq("name", name);
+    var s = await supa.from("stars").select("day").eq("name", name);
     var days = {};
     (a.data || []).forEach(function(x){ days[x.day] = true; });
     (r.data || []).forEach(function(x){ days[x.day] = true; });
+    (s.data || []).forEach(function(x){ days[x.day] = true; });
     for (var d in days){
       var dn = parseInt(d, 10);
       if (dn >= 1 && dn <= 27 && !state.done[dn]){ state.done[dn] = true; changed = true; }
+    }
+    var today = dateOnly(todayKST()).getTime();
+    for (var k in state.done){
+      var kd = parseInt(k, 10);
+      if (kd >= 1 && kd <= 27 && !days[kd] && dateOnly(dayDate(kd)).getTime() > today){
+        delete state.done[kd]; changed = true;
+      }
     }
     if (changed){
       try { localStorage.setItem("advent2026.done", JSON.stringify(state.done)); } catch(e){}
