@@ -684,6 +684,22 @@ async function loadRefs(d){
   });
   list.innerHTML = h;
 }
+/* 출석·느낀점을 하면 그날을 완료(보라)로 표시 */
+function markDone(d){
+  if (state.done[d]) return;
+  state.done[d] = true;
+  try { localStorage.setItem("advent2026.done", JSON.stringify(state.done)); } catch(e){}
+  var btn = document.getElementById("doneBtn");
+  if (btn){
+    if (state.mode === "kids"){
+      btn.classList.add("on");
+      btn.innerHTML = '<span class="st">★</span> 별 스티커 붙였어요!';
+    } else {
+      btn.classList.remove("gold"); btn.classList.add("done-on");
+      btn.textContent = "✓ 실천했어요";
+    }
+  }
+}
 async function submitRef(d){
   if (!state.preview && !isToday(d)){ toast("오늘 날짜가 지나 묵상 나눔을 할 수 없습니다."); return; }
   var nameEl = document.getElementById("attName"), textEl = document.getElementById("refText");
@@ -699,6 +715,7 @@ async function submitRef(d){
   try { localStorage.setItem("advent2026.refName", name); } catch(e){}
   textEl.value = "";
   toast("느낀점을 공유했습니다. 감사합니다!");
+  markDone(d);
   loadRefs(d);
 }
 async function loadAttendance(d){
@@ -734,12 +751,13 @@ async function submitAttendance(d){
   var res = await supa.from("attendance").insert({day:d, name:name});
   btn.disabled = false; btn.textContent = "출석했어요";
   if (res.error){
-    if (res.error.code === "23505"){ toast("이미 출석했습니다. 감사합니다!"); }
+    if (res.error.code === "23505"){ toast("이미 출석했습니다. 감사합니다!"); markDone(d); }
     else { toast("출석하지 못했습니다. 다시 시도해 주세요."); }
     return;
   }
   try { localStorage.setItem("advent2026.refName", name); } catch(e){}
   toast("출석했습니다. 감사합니다!");
+  markDone(d);
   loadAttendance(d);
 }
 
@@ -1351,11 +1369,12 @@ async function quickAttend(){
   var res = await supa.from("attendance").insert({day: d, name: name});
   if (btn) btn.disabled = false;
   if (res.error){
-    if (res.error.code === "23505"){ toast("이미 출석했습니다. 감사합니다!"); updateQuickAtt(); }
+    if (res.error.code === "23505"){ toast("이미 출석했습니다. 감사합니다!"); markDone(d); updateQuickAtt(); }
     else { toast("출석하지 못했습니다. 다시 시도해 주세요."); if (btn) btn.textContent = "오늘 출석하기"; }
     return;
   }
   toast("출석했습니다. 감사합니다!");
+  markDone(d);
   updateQuickAtt();
   loadTodayCount();
 }
