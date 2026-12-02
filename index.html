@@ -658,6 +658,20 @@ function escHtml(s){
 function savedRefName(){
   try { return localStorage.getItem("advent2026.refName") || ""; } catch(e){ return ""; }
 }
+/* 이름 검사: 이름만 적는 곳 — 문장·숫자·기호가 들어간 이름은 막는다 */
+function isNameOk(v){
+  var s = (v || "").trim().replace(/\s+/g, " ");
+  if (!s) return false;
+  if (s.replace(/ /g, "").length > 12) return false;
+  if (/[0-9.,!?;:'"()]/.test(s)) return false;
+  var words = s.split(" ");
+  if (words.length > 3) return false;
+  for (var i = 0; i < words.length; i++){
+    var w = words[i];
+    if (/^[A-Za-z]+$/.test(w) ? w.length > 10 : w.length > 4) return false;
+  }
+  return true;
+}
 async function loadRefs(d){
   var list = document.getElementById("refList");
   if (!list) return;
@@ -776,6 +790,7 @@ async function submitRef(d){
   var nameEl = document.getElementById("attName"), textEl = document.getElementById("refText");
   var name = (nameEl.value || "").trim(), text = (textEl.value || "").trim();
   if (!name){ toast("이름을 적어 주세요."); nameEl.focus(); return; }
+  if (!isNameOk(name)){ toast('이름만 적어 주세요. 나눔 글은 "느낀점 공유하기"에 적어 주세요.'); nameEl.focus(); return; }
   if (!text){ toast("느낀점을 적어 주세요."); textEl.focus(); return; }
   if (!supa){ toast("공유 기능 준비 중입니다. 잠시 뒤 다시 시도해 주세요."); return; }
   var btn = document.getElementById("refSubmit");
@@ -816,6 +831,7 @@ async function submitAttendance(d){
   var nameEl = document.getElementById("attName");
   var name = (nameEl.value || "").trim();
   if (!name){ toast("이름을 적어 주세요."); nameEl.focus(); return; }
+  if (!isNameOk(name)){ toast('이름만 적어 주세요. 나눔 글은 "느낀점 공유하기"에 적어 주세요.'); nameEl.focus(); return; }
   if (!supa){ toast("출석 기능 준비 중입니다. 잠시 뒤 다시 시도해 주세요."); return; }
   var btn = document.getElementById("attBtn");
   btn.disabled = true; btn.textContent = "출석하는 중…";
@@ -1125,9 +1141,10 @@ function openDay(d, turn){
   var attForm = past
     ? '<p class="ref-empty">오늘 날짜가 지나 출석할 수 없습니다. 묵상은 다시 읽을 수 있습니다.</p>'
     : '<div class="ref-form">' +
-        '<input id="attName" type="text" maxlength="20" placeholder="이름 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
+        '<input id="attName" type="text" maxlength="20" placeholder="이름만 적어 주세요 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
         '<button class="btn gold" id="attBtn">출석했어요</button>' +
-      '</div>';
+      '</div>' +
+      '<p class="ref-note">이름만 적는 곳입니다. 느낀점 나눔은 아래 "느낀점 공유하기"에 적어 주세요.</p>';
   var refForm = past
     ? '<p class="ref-empty">오늘 날짜가 지나 묵상 나눔을 할 수 없습니다. 묵상은 다시 읽을 수 있습니다.</p>'
     : '<div class="ref-form">' +
@@ -1410,13 +1427,14 @@ function nameCardHTML(){
   if (name){
     return '<div class="name-card" id="nameCard"><h3>이름</h3><p class="who"><b>' + escHtml(name) + '</b>님으로 함께하고 있어요.</p><button class="mini" id="nameChange">이름 바꾸기</button></div>';
   }
-  return '<div class="name-card" id="nameCard"><h3>이름을 적어 주세요</h3><p>이름을 적으면 출석과 별이 내 이름으로 저장돼요. 한 번만 적으면 됩니다.</p><div class="row2"><input id="nameInput" type="text" maxlength="20" placeholder="이름 (예: 신현성)" /><button class="btn gold" id="nameSave">저장</button></div></div>';
+  return '<div class="name-card" id="nameCard"><h3>이름을 적어 주세요</h3><p>이곳은 이름만 적는 곳입니다. 느낀점 나눔은 각 날짜 묵상 안의 "느낀점 공유하기"에 적어 주세요.</p><div class="row2"><input id="nameInput" type="text" maxlength="20" placeholder="이름만 적어 주세요 (예: 신현성)" /><button class="btn gold" id="nameSave">저장</button></div></div>';
 }
 function wireNameCard(){
   var save = document.getElementById("nameSave");
   if (save) save.addEventListener("click", function(){
     var v = (document.getElementById("nameInput").value || "").trim();
     if (!v){ toast("이름을 적어 주세요."); return; }
+    if (!isNameOk(v)){ toast('이름만 적어 주세요. 나눔 글은 "느낀점 공유하기"에 적어 주세요.'); return; }
     try { localStorage.setItem("advent2026.refName", v); } catch(e){}
     toast("이름을 저장했습니다.");
     syncMyStars();
@@ -1434,6 +1452,7 @@ function wireNameCard(){
 async function quickAttend(){
   var name = savedRefName();
   if (!name){ toast("먼저 이름을 적어 주세요."); var ni = document.getElementById("nameInput"); if (ni) ni.focus(); return; }
+  if (!isNameOk(name)){ try { localStorage.removeItem("advent2026.refName"); } catch(e){} toast('이름만 적는 곳입니다. 이름을 다시 적어 주세요.'); renderHome(); return; }
   if (!supa){ toast("출석 기능 준비 중입니다. 잠시 뒤 다시 시도해 주세요."); return; }
   var btn = document.getElementById("quickAtt");
   var d = currentDayNumber();
@@ -1500,7 +1519,7 @@ function openMyAtt(){
   var kids = state.mode === "kids";
   b.innerHTML = '<h3>내 출석 보기</h3>' +
     '<p class="ref-empty">이름을 적으면 27일 중 며칠 출석했는지 볼 수 있어요.</p>' +
-    '<div class="ref-form"><input id="myAttName" type="text" maxlength="20" placeholder="이름 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
+    '<div class="ref-form"><input id="myAttName" type="text" maxlength="20" placeholder="이름만 적어 주세요 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
     '<button class="btn gold" id="myAttGo">보기</button></div>' +
     '<div id="myAttResult"></div>' +
     '<div class="row"><button class="btn" id="myAttClose" style="flex:1">닫기</button></div>';
