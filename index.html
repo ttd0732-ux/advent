@@ -715,7 +715,7 @@ function startRefEdit(btn, d){
   var item = btn.closest(".ref-item");
   if (!item) return;
   var id = btn.getAttribute("data-id");
-  var p = item.querySelector("p");
+  var p = item.querySelector("p") || item.querySelector(".ref-text");
   if (!p) return;
   var cur = p.textContent;
   var box = document.createElement("div");
@@ -727,7 +727,7 @@ function startRefEdit(btn, d){
   btn.style.display = "none";
   var ta = box.querySelector("textarea");
   ta.focus();
-  box.querySelector('[data-act="cancel"]').addEventListener("click", function(){ loadRefs(d); });
+  box.querySelector('[data-act="cancel"]').addEventListener("click", function(){ loadRefs(d); var g = document.getElementById("myAttGo"); if (g) g.click(); });
   box.querySelector('[data-act="save"]').addEventListener("click", function(){ saveRefEdit(id, d, ta.value); });
 }
 async function saveRefEdit(id, d, text){
@@ -738,6 +738,7 @@ async function saveRefEdit(id, d, text){
   if (res.error){ toast("수정하지 못했습니다. 다시 시도해 주세요."); return; }
   toast("느낀점을 수정했습니다.");
   loadRefs(d);
+  var g = document.getElementById("myAttGo"); if (g) g.click();
 }
 /* 출석·느낀점을 하면 그날을 완료(보라)로 표시 */
 function markDone(d){
@@ -1552,10 +1553,13 @@ function openMyAtt(){
       h += '<h4>내 묵상글</h4>';
       refList.forEach(function(r){
         var dt = (DAYS[r.day - 1] && DAYS[r.day - 1].date) || (r.day + "일차");
-        h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + '</div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
+        h += '<div class="ref-item"><div class="ref-meta">' + escHtml(dt) + ' <button class="ref-edit" data-id="' + r.id + '" data-day="' + r.day + '">수정</button></div><div class="ref-text">' + escHtml(r.content) + '</div></div>';
       });
     }
     res.innerHTML = h;
+    res.querySelectorAll(".ref-edit").forEach(function(b){
+      b.addEventListener("click", function(){ startRefEdit(b, parseInt(b.getAttribute("data-day"), 10)); });
+    });
   });
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
   if (savedRefName()) document.getElementById("myAttGo").click();
