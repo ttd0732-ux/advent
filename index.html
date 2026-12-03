@@ -146,6 +146,7 @@
   .ref-form input,.ref-form textarea{width:100%;background:#0a2016;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:15px;padding:12px 14px;margin:0 0 8px;box-sizing:border-box;text-align:left}
   .ref-form textarea{resize:vertical;min-height:84px;line-height:1.6}
   .ref-note{color:var(--soft);font-size:13px;margin:8px 0 0}
+  .att-note{color:var(--gold2);font-size:14.5px;font-weight:700;margin:0 0 8px;text-align:center}
   .ref-form .btn:disabled{opacity:.6}
   .att-count{color:var(--soft);font-size:14px;margin:0 0 8px}
   .att-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -831,7 +832,7 @@ async function submitAttendance(d){
   if (!state.preview && !isToday(d)){ toast("오늘 날짜가 지나 출석할 수 없습니다."); return; }
   var nameEl = document.getElementById("attName");
   var name = (nameEl.value || "").trim();
-  if (!name){ toast("이름을 적어 주세요."); nameEl.focus(); return; }
+  if (!name){ toast("이름을 적어 주세요. 이름을 적고 '출석했어요'를 눌러 주세요."); nameEl.focus(); return; }
   if (!isNameOk(name)){ toast('이름만 적어 주세요. 나눔 글은 "느낀점 공유하기"에 적어 주세요.'); nameEl.focus(); return; }
   if (!supa){ toast("출석 기능 준비 중입니다. 잠시 뒤 다시 시도해 주세요."); return; }
   var btn = document.getElementById("attBtn");
@@ -1141,7 +1142,8 @@ function openDay(d, turn){
   var past = !state.preview && !isToday(d);
   var attForm = past
     ? '<p class="ref-empty">오늘 날짜가 지나 출석할 수 없습니다. 묵상은 다시 읽을 수 있습니다.</p>'
-    : '<div class="ref-form">' +
+    : '<p class="att-note">이름을 적는 곳입니다. 반드시 이름을 적어 주시고 \'출석했어요\'를 클릭해 주세요.</p>' +
+      '<div class="ref-form">' +
         '<input id="attName" type="text" maxlength="20" placeholder="이름만 적어 주세요 (예: 신현성)" value="' + escHtml(savedRefName()) + '" />' +
         '<button class="btn gold" id="attBtn">출석했어요</button>' +
       '</div>' +
