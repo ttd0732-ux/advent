@@ -880,7 +880,7 @@ function isUnlocked(d){
   if (state.preview) return true;
   return dateOnly(todayKST()) >= dateOnly(dayDate(d));
 }
-function isToday(d){ return dateOnly(todayKST()).getTime() === dateOnly(dayDate(d)).getTime(); }
+function isToday(d){ var diff=dateOnly(todayKST()).getTime()-dateOnly(dayDate(d)).getTime(); return diff===0 || diff===86400000; }
 
 function toast(msg){
   var t = document.getElementById("toast");
